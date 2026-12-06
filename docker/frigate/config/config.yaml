@@ -70,10 +70,10 @@ genai:
     provider: gemini
     api_key: '{FRIGATE_GEMINI_API_KEY}'
     model: models/gemini-3.8-flash
-
     roles:
       - descriptions
       - chat
+
 go2rtc:
   webrtc:
     candidates:
