@@ -1,0 +1,30 @@
+services:
+  sist2:
+    image: sist2app/sist2:4.2.1
+    container_name: sist2
+    restart: unless-stopped
+    entrypoint: node
+    command:
+      - /root/sist2-admin/server/main.js
+    environment:
+      - TZ=Asia/Jakarta
+    volumes:
+      - /docker/appdata/sist2:/sist2-admin
+      - /mnt/docker/appdata/opencloud/storage/users/users:/mnt/opencloud:ro
+    ports:
+      - '4090:4090'
+      - '8012:8080'
+    labels:
+      - 'traefik.enable=${TRAEFIK_ENABLED:-false}'
+      - 'traefik.http.routers.sist2.rule=Host(`sist2.${DOMAIN_MAIN_SECONDARY}`)'
+      - 'traefik.http.routers.sist2.service=sist2'
+      - 'traefik.http.services.sist2.loadbalancer.server.port=4090'
+      - 'traefik.http.routers.sist2-admin.rule=Host(`sist2-admin.${DOMAIN_MAIN_SECONDARY}`)'
+      - 'traefik.http.routers.sist2-admin.service=sist2-admin'
+      - 'traefik.http.services.sist2-admin.loadbalancer.server.port=8080'
+    networks:
+      - traefik
+
+networks:
+  traefik:
+    external: true
