@@ -1,6 +1,6 @@
 services:
   opencloud:
-    image: opencloudeu/opencloud:9.1.1
+    image: opencloudeu/opencloud:9.1.2
     container_name: opencloud
     restart: unless-stopped
     user: 10000:10000
