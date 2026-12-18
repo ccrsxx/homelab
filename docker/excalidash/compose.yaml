@@ -1,7 +1,7 @@
 services:
   backend:
     init: true
-    image: zimengxiong/excalidash-backend:0.6.7
+    image: zimengxiong/excalidash-backend:0.7.1
     container_name: excalidash-backend
     environment:
       # Database Configuration
@@ -42,7 +42,7 @@ services:
       retries: 3
 
   frontend:
-    image: zimengxiong/excalidash-frontend:0.6.7
+    image: zimengxiong/excalidash-frontend:0.7.1
     container_name: excalidash-frontend
     ports:
       - '6767:8080'
