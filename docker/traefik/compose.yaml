@@ -1,7 +1,7 @@
 services:
   traefik:
     # The official v3 Traefik docker image
-    image: traefik:v3.6
+    image: traefik:v3.8
 
     # Set traefik resource
     cpus: 1
