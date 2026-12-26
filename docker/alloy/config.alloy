@@ -57,39 +57,14 @@ loki.source.docker "containers" {
 		environment = sys.env("ENVIRONMENT"),
 	}
 
-	forward_to = [loki.process.parse.receiver]
+	forward_to = [loki.process.docker_logs.receiver]
 }
 
-// 4. Parse structured JSON logs non-destructively (plain-text containers pass through safely).
-// Relies on Docker's native UTC nanosecond log timestamp across all containers.
-loki.process "parse" {
-	// Drop logs older than 7d (matches Loki's default 1w reject_old_samples_max_age)
-	// before JSON parsing so ancient container logs don't trigger 400 rejections on first boot.
+// 4. Drop ancient container logs before pushing (matches Loki's default 1w reject_old_samples_max_age).
+// Raw JSON lines stay untouched so Loki's discover_log_levels and detected_fields handle them without _extracted duplicates.
+loki.process "docker_logs" {
 	stage.drop {
 		older_than = "168h"
-	}
-
-	// Extract common structured fields from JSON logs (e.g. Go slog) without altering the log line.
-	stage.json {
-		expressions = {
-			request_id  = "request_id",
-			method      = "method",
-			path        = "path",
-			status_code = "status_code",
-			ip_address  = "ip_address",
-		}
-	}
-
-	// Attach high-cardinality request fields as Loki Structured Metadata (NOT stream labels).
-	// Missing/empty fields are automatically skipped.
-	stage.structured_metadata {
-		values = {
-			request_id  = "",
-			method      = "",
-			path        = "",
-			status_code = "",
-			ip_address  = "",
-		}
 	}
 
 	forward_to = [loki.write.default.receiver]
