@@ -1,7 +1,7 @@
 // 1. Discover all running Docker containers on this host.
 discovery.docker "containers" {
 	host             = "unix:///var/run/docker.sock"
-	refresh_interval = "5s"
+	refresh_interval = "10s"
 }
 
 // 2. Relabel Docker metadata into clean, low-cardinality Loki stream labels.
