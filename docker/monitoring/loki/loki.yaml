@@ -8,8 +8,8 @@ common:
   path_prefix: /loki
   storage:
     filesystem:
-      chunks_directory: /loki/chunks
       rules_directory: /loki/rules
+      chunks_directory: /loki/chunks
   replication_factor: 1
   ring:
     kvstore:
