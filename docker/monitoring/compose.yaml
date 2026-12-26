@@ -41,6 +41,20 @@ services:
       - default
       - monitoring
 
+  loki:
+    image: grafana/loki:3.7.11
+    container_name: loki
+    restart: unless-stopped
+    command:
+      - '-config.file=/etc/loki/loki.yaml'
+    volumes:
+      - ./loki/loki.yaml:/etc/loki/loki.yaml:ro
+      - loki-data:/loki
+    labels:
+      - 'alloy.logs.disable=true'
+    networks:
+      - monitoring
+
   ping-exporter:
     image: czerwonk/ping_exporter:1.2.3
     container_name: ping-exporter
@@ -63,5 +77,6 @@ networks:
     external: true
 
 volumes:
+  loki-data:
   grafana-data:
   prometheus-data:

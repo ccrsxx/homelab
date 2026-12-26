@@ -1,0 +1,32 @@
+services:
+  alloy:
+    image: grafana/alloy:v1.23.0
+    container_name: alloy
+    restart: unless-stopped
+    command:
+      - 'run'
+      - '--server.http.listen-addr=0.0.0.0:12345'
+      - '--storage.path=/var/lib/alloy/data'
+      - '--disable-reporting'
+      - '/etc/alloy/config.alloy'
+    ports:
+      - '12345:12345'
+    environment:
+      - HOST_NAME=${HOST_NAME:-vps-main}
+      - HOST_ENV=${HOST_ENV:-production}
+      - LOKI_URL=${LOKI_URL:-http://loki:3100/loki/api/v1/push}
+    volumes:
+      - ./config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy-data:/var/lib/alloy/data
+    labels:
+      - 'alloy.logs.disable=true'
+    networks:
+      - monitoring
+
+networks:
+  monitoring:
+    external: true
+
+volumes:
+  alloy-data:

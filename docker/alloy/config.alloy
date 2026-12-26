@@ -1,0 +1,115 @@
+// 1. Discover all running Docker containers on this host.
+discovery.docker "containers" {
+	host             = "unix:///var/run/docker.sock"
+	refresh_interval = "5s"
+}
+
+// 2. Relabel Docker metadata into clean, low-cardinality Loki stream labels.
+// Pure rule set (targets = []) passed to loki.source.docker so internal
+// __meta_docker_container_id metadata stays intact for tailing.
+discovery.relabel "docker_logs" {
+	targets = []
+
+	// Allow noisy or self-referential containers (loki, alloy) to opt out.
+	rule {
+		source_labels = ["__meta_docker_container_label_alloy_logs_disable"]
+		regex         = "true"
+		action        = "drop"
+	}
+
+	// Container name without leading '/'.
+	rule {
+		source_labels = ["__meta_docker_container_name"]
+		regex         = "/(.*)"
+		target_label  = "container"
+	}
+
+	// Docker Compose project name (if managed by Compose).
+	rule {
+		source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+		regex         = "(.+)"
+		target_label  = "compose_project"
+	}
+
+	// service_name (used by Grafana Logs Drilldown):
+	// container name -> overridden by Compose service -> overridden by alloy.service_name label.
+	rule {
+		source_labels = ["__meta_docker_container_name"]
+		regex         = "/(.*)"
+		target_label  = "service_name"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+		regex         = "(.+)"
+		target_label  = "service_name"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_label_alloy_service_name"]
+		regex         = "(.+)"
+		target_label  = "service_name"
+	}
+}
+
+// 3. Tail stdout/stderr from discovered containers and stamp host/env identity labels.
+loki.source.docker "containers" {
+	host          = "unix:///var/run/docker.sock"
+	targets       = discovery.docker.containers.targets
+	relabel_rules = discovery.relabel.docker_logs.rules
+
+	labels = {
+		host = sys.env("HOST_NAME"),
+		env  = sys.env("HOST_ENV"),
+	}
+
+	forward_to = [loki.process.parse.receiver]
+}
+
+// 4. Parse structured JSON logs non-destructively (plain-text containers pass through safely).
+loki.process "parse" {
+	// Guard against ancient container logs flooding Loki on first Alloy boot.
+	stage.drop {
+		older_than          = "24h"
+		drop_counter_reason = "too_old"
+	}
+
+	// Extract common structured fields from JSON logs (e.g. Go slog) without altering the log line.
+	stage.json {
+		expressions = {
+			request_id  = "request_id",
+			method      = "method",
+			path        = "path",
+			status_code = "status_code",
+			ip_address  = "ip_address",
+			time        = "time",
+		}
+	}
+
+	// Use exact application timestamp when present; falls back to Docker timestamp otherwise.
+	stage.timestamp {
+		source = "time"
+		format = "RFC3339Nano"
+	}
+
+	// Attach high-cardinality request fields as Loki Structured Metadata (NOT stream labels).
+	// Missing/empty fields are automatically skipped.
+	stage.structured_metadata {
+		values = {
+			request_id  = "",
+			method      = "",
+			path        = "",
+			status_code = "",
+			ip_address  = "",
+		}
+	}
+
+	forward_to = [loki.write.default.receiver]
+}
+
+// 5. Push processed log batches to Loki.
+loki.write "default" {
+	endpoint {
+		url = sys.env("LOKI_URL")
+	}
+}
