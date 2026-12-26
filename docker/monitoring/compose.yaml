@@ -47,6 +47,8 @@ services:
     restart: unless-stopped
     command:
       - '-config.file=/etc/loki/loki.yaml'
+    ports:
+      - '3100:3100'
     volumes:
       - ./loki/loki.yaml:/etc/loki/loki.yaml:ro
       - loki-data:/loki
