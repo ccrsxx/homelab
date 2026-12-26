@@ -63,11 +63,10 @@ loki.source.docker "containers" {
 // 4. Parse structured JSON logs non-destructively (plain-text containers pass through safely).
 // Relies on Docker's native UTC nanosecond log timestamp across all containers.
 loki.process "parse" {
-	// Drop logs older than 7d (matches Loki's reject_old_samples_max_age: 168h)
+	// Drop logs older than 7d (matches Loki's default 1w reject_old_samples_max_age)
 	// before JSON parsing so ancient container logs don't trigger 400 rejections on first boot.
 	stage.drop {
-		older_than          = "168h"
-		drop_counter_reason = "too_old"
+		older_than = "168h"
 	}
 
 	// Extract common structured fields from JSON logs (e.g. Go slog) without altering the log line.
