@@ -7,18 +7,20 @@ discovery.docker "containers" {
 // 2. Relabel Docker metadata into clean, low-cardinality Loki stream labels.
 // Pure rule set (targets = []) passed to loki.source.docker so internal
 // __meta_docker_container_id metadata stays intact for tailing.
+// Note: Docker label dots (.) become underscores (_) in __meta_docker_container_label_*.
 discovery.relabel "docker_logs" {
 	targets = []
 
-	// Allow noisy or self-referential containers (loki, alloy) to opt out.
+	// Opt-out via Docker label: `alloy.logs.disable=true` (used on loki, alloy).
 	rule {
 		source_labels = ["__meta_docker_container_label_alloy_logs_disable"]
 		regex         = "true"
 		action        = "drop"
 	}
 
-	// service_namespace (native Grafana/OTel grouping):
-	// Docker Compose project -> overridden by optional alloy.service_namespace label.
+	// service_namespace (native Grafana/OTel stack grouping, e.g. service_namespace="api"):
+	// Defaults to Compose project (`com.docker.compose.project`),
+	// optionally overridden via Docker label: `alloy.service_namespace=<name>`.
 	rule {
 		source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
 		regex         = "(.+)"
@@ -31,8 +33,9 @@ discovery.relabel "docker_logs" {
 		target_label  = "service_namespace"
 	}
 
-	// service_name (used by Grafana Logs Drilldown):
-	// container name -> overridden by optional alloy.service_name label.
+	// service_name (used by Grafana Logs Drilldown, e.g. service_name="api"):
+	// Defaults to container name ("/api" -> "api"),
+	// optionally overridden via Docker label: `alloy.service_name=<name>`.
 	rule {
 		source_labels = ["__meta_docker_container_name"]
 		regex         = "/(.*)"
@@ -47,6 +50,7 @@ discovery.relabel "docker_logs" {
 }
 
 // 3. Tail stdout/stderr from discovered containers and stamp host/environment topology labels.
+// Final indexed Loki stream labels: {host, environment, service_namespace, service_name}.
 loki.source.docker "containers" {
 	host          = "unix:///var/run/docker.sock"
 	targets       = discovery.docker.containers.targets
