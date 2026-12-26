@@ -9,6 +9,7 @@ common:
   storage:
     filesystem:
       chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
   replication_factor: 1
   ring:
     kvstore:
