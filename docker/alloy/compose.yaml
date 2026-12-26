@@ -12,9 +12,9 @@ services:
     ports:
       - '12345:12345'
     environment:
-      - HOST_NAME=${HOST_NAME:-vps-main}
-      - HOST_ENV=${HOST_ENV:-production}
-      - LOKI_URL=${LOKI_URL:-http://loki:3100/loki/api/v1/push}
+      - LOKI_URL=${LOKI_URL}
+      - HOST_NAME=${HOST_NAME}
+      - ENVIRONMENT=${ENVIRONMENT}
     volumes:
       - ./config.alloy:/etc/alloy/config.alloy:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro

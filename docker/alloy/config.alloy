@@ -17,11 +17,18 @@ discovery.relabel "docker_logs" {
 		action        = "drop"
 	}
 
-	// Docker Compose project name (if managed by Compose).
+	// service_namespace (native Grafana/OTel grouping):
+	// Docker Compose project -> overridden by optional alloy.service_namespace label.
 	rule {
 		source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
 		regex         = "(.+)"
-		target_label  = "compose_project"
+		target_label  = "service_namespace"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_label_alloy_service_namespace"]
+		regex         = "(.+)"
+		target_label  = "service_namespace"
 	}
 
 	// service_name (used by Grafana Logs Drilldown):
@@ -39,25 +46,27 @@ discovery.relabel "docker_logs" {
 	}
 }
 
-// 3. Tail stdout/stderr from discovered containers and stamp host/env identity labels.
+// 3. Tail stdout/stderr from discovered containers and stamp host/environment topology labels.
 loki.source.docker "containers" {
 	host          = "unix:///var/run/docker.sock"
 	targets       = discovery.docker.containers.targets
 	relabel_rules = discovery.relabel.docker_logs.rules
 
 	labels = {
-		host = sys.env("HOST_NAME"),
-		env  = sys.env("HOST_ENV"),
+		host        = sys.env("HOST_NAME"),
+		environment = sys.env("ENVIRONMENT"),
 	}
 
 	forward_to = [loki.process.parse.receiver]
 }
 
 // 4. Parse structured JSON logs non-destructively (plain-text containers pass through safely).
+// Relies on Docker's native UTC nanosecond log timestamp across all containers.
 loki.process "parse" {
-	// Guard against ancient container logs flooding Loki on first Alloy boot.
+	// Drop logs older than 7d (matches Loki's reject_old_samples_max_age: 168h)
+	// before JSON parsing so ancient container logs don't trigger 400 rejections on first boot.
 	stage.drop {
-		older_than          = "24h"
+		older_than          = "168h"
 		drop_counter_reason = "too_old"
 	}
 
@@ -69,14 +78,7 @@ loki.process "parse" {
 			path        = "path",
 			status_code = "status_code",
 			ip_address  = "ip_address",
-			time        = "time",
 		}
-	}
-
-	// Use exact application timestamp when present; falls back to Docker timestamp otherwise.
-	stage.timestamp {
-		source = "time"
-		format = "RFC3339Nano"
 	}
 
 	// Attach high-cardinality request fields as Loki Structured Metadata (NOT stream labels).
