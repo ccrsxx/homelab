@@ -271,7 +271,7 @@
         {
           "datasource": {"type": "loki", "uid": "loki"},
           "editorMode": "code",
-          "expr": "sum(count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` [$__range]))",
+          "expr": "sum(count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | json method, path, ip_address, status_code [$__range]))",
           "legendFormat": "Requests",
           "queryType": "instant",
           "refId": "A"
@@ -305,7 +305,7 @@
         {
           "datasource": {"type": "loki", "uid": "loki"},
           "editorMode": "code",
-          "expr": "sum(count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | detected_level=\"warn\" [$__range]))",
+          "expr": "sum(count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | detected_level=\"warn\" | json method, path, ip_address, status_code [$__range]))",
           "legendFormat": "4xx",
           "queryType": "instant",
           "refId": "A"
@@ -342,7 +342,7 @@
         {
           "datasource": {"type": "loki", "uid": "loki"},
           "editorMode": "code",
-          "expr": "sum(count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | detected_level=\"error\" [$__range]))",
+          "expr": "sum(count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | detected_level=\"error\" | json method, path, ip_address, status_code [$__range]))",
           "legendFormat": "5xx",
           "queryType": "instant",
           "refId": "A"
@@ -379,7 +379,7 @@
         {
           "datasource": {"type": "loki", "uid": "loki"},
           "editorMode": "code",
-          "expr": "quantile_over_time(0.95, {service_name=\"api\"} |= `\"msg\":\"http request\"` != `\"path\":\"/sse\"` | json duration_ms | unwrap duration_ms | __error__=\"\" [$__range]) by ()",
+          "expr": "quantile_over_time(0.95, {service_name=\"api\"} |= `\"msg\":\"http request\"` != `\"path\":\"/sse\"` | json method, path, ip_address, status_code, duration_ms | unwrap duration_ms | __error__=\"\" [$__range]) by ()",
           "legendFormat": "p95",
           "queryType": "instant",
           "refId": "A"
@@ -417,7 +417,7 @@
         {
           "datasource": {"type": "loki", "uid": "loki"},
           "editorMode": "code",
-          "expr": "sum(count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | detected_level=\"info\" [$__auto]))",
+          "expr": "sum(count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | detected_level=\"info\" | json method, path, ip_address, status_code [$__auto]))",
           "legendFormat": "2xx / 3xx",
           "queryType": "range",
           "refId": "A"
@@ -425,7 +425,7 @@
         {
           "datasource": {"type": "loki", "uid": "loki"},
           "editorMode": "code",
-          "expr": "sum(count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | detected_level=\"warn\" [$__auto]))",
+          "expr": "sum(count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | detected_level=\"warn\" | json method, path, ip_address, status_code [$__auto]))",
           "legendFormat": "4xx",
           "queryType": "range",
           "refId": "B"
@@ -433,7 +433,7 @@
         {
           "datasource": {"type": "loki", "uid": "loki"},
           "editorMode": "code",
-          "expr": "sum(count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | detected_level=\"error\" [$__auto]))",
+          "expr": "sum(count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | detected_level=\"error\" | json method, path, ip_address, status_code [$__auto]))",
           "legendFormat": "5xx",
           "queryType": "range",
           "refId": "C"
@@ -502,7 +502,7 @@
         {
           "datasource": {"type": "loki", "uid": "loki"},
           "editorMode": "code",
-          "expr": "quantile_over_time(0.50, {service_name=\"api\"} |= `\"msg\":\"http request\"` != `\"path\":\"/sse\"` | json duration_ms | unwrap duration_ms | __error__=\"\" [$__auto]) by ()",
+          "expr": "quantile_over_time(0.50, {service_name=\"api\"} |= `\"msg\":\"http request\"` != `\"path\":\"/sse\"` | json method, path, ip_address, status_code, duration_ms | unwrap duration_ms | __error__=\"\" [$__auto]) by ()",
           "legendFormat": "p50",
           "queryType": "range",
           "refId": "A"
@@ -510,7 +510,7 @@
         {
           "datasource": {"type": "loki", "uid": "loki"},
           "editorMode": "code",
-          "expr": "quantile_over_time(0.95, {service_name=\"api\"} |= `\"msg\":\"http request\"` != `\"path\":\"/sse\"` | json duration_ms | unwrap duration_ms | __error__=\"\" [$__auto]) by ()",
+          "expr": "quantile_over_time(0.95, {service_name=\"api\"} |= `\"msg\":\"http request\"` != `\"path\":\"/sse\"` | json method, path, ip_address, status_code, duration_ms | unwrap duration_ms | __error__=\"\" [$__auto]) by ()",
           "legendFormat": "p95",
           "queryType": "range",
           "refId": "B"
@@ -518,7 +518,7 @@
         {
           "datasource": {"type": "loki", "uid": "loki"},
           "editorMode": "code",
-          "expr": "quantile_over_time(0.99, {service_name=\"api\"} |= `\"msg\":\"http request\"` != `\"path\":\"/sse\"` | json duration_ms | unwrap duration_ms | __error__=\"\" [$__auto]) by ()",
+          "expr": "quantile_over_time(0.99, {service_name=\"api\"} |= `\"msg\":\"http request\"` != `\"path\":\"/sse\"` | json method, path, ip_address, status_code, duration_ms | unwrap duration_ms | __error__=\"\" [$__auto]) by ()",
           "legendFormat": "p99",
           "queryType": "range",
           "refId": "C"
@@ -567,7 +567,7 @@
         {
           "datasource": {"type": "loki", "uid": "loki"},
           "editorMode": "code",
-          "expr": "sort_desc(topk(10, sum by (method, path) (count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | json method, path | __error__=\"\" [$__range]))))",
+          "expr": "sort_desc(topk(10, sum by (method, path) (count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | json method, path, ip_address, status_code | __error__=\"\" [$__range]))))",
           "legendFormat": "",
           "queryType": "instant",
           "refId": "A"
@@ -637,7 +637,7 @@
         {
           "datasource": {"type": "loki", "uid": "loki"},
           "editorMode": "code",
-          "expr": "sort_desc(topk(10, quantile_over_time(0.95, {service_name=\"api\"} |= `\"msg\":\"http request\"` != `\"path\":\"/sse\"` | json method, path, duration_ms | unwrap duration_ms | __error__=\"\" [$__range]) by (method, path)))",
+          "expr": "sort_desc(topk(10, quantile_over_time(0.95, {service_name=\"api\"} |= `\"msg\":\"http request\"` != `\"path\":\"/sse\"` | json method, path, ip_address, status_code, duration_ms | unwrap duration_ms | __error__=\"\" [$__range]) by (method, path)))",
           "legendFormat": "",
           "queryType": "instant",
           "refId": "A"
@@ -711,7 +711,7 @@
         {
           "datasource": {"type": "loki", "uid": "loki"},
           "editorMode": "code",
-          "expr": "sort_desc(topk(10, sum by (status_code, method, path) (count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | detected_level=~\"warn|error\" | json status_code, method, path | __error__=\"\" [$__range]))))",
+          "expr": "sort_desc(topk(10, sum by (status_code, method, path) (count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | detected_level=~\"warn|error\" | json status_code, method, path, ip_address | __error__=\"\" [$__range]))))",
           "legendFormat": "",
           "queryType": "instant",
           "refId": "A"
@@ -788,7 +788,7 @@
         {
           "datasource": {"type": "loki", "uid": "loki"},
           "editorMode": "code",
-          "expr": "sort_desc(topk(10, sum by (ip_address) (count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | json ip_address | __error__=\"\" [$__range]))))",
+          "expr": "sort_desc(topk(10, sum by (ip_address) (count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | json method, path, ip_address, status_code | __error__=\"\" [$__range]))))",
           "legendFormat": "",
           "queryType": "instant",
           "refId": "A"
@@ -858,7 +858,7 @@
         {
           "datasource": {"type": "loki", "uid": "loki"},
           "editorMode": "code",
-          "expr": "{service_name=\"api\"} | detected_level=~\"warn|error\"",
+          "expr": "{service_name=\"api\"} | detected_level=~\"warn|error\" | json method, path, ip_address, status_code",
           "queryType": "range",
           "refId": "A"
         }
@@ -1391,7 +1391,28 @@
   "schemaVersion": 39,
   "tags": [],
   "templating": {
-    "list": []
+    "list": [
+      {
+        "allowCustomValue": true,
+        "datasource": {
+          "type": "loki",
+          "uid": "loki"
+        },
+        "defaultKeys": [
+          {"text": "path", "value": "path"},
+          {"text": "ip_address", "value": "ip_address"},
+          {"text": "method", "value": "method"},
+          {"text": "status_code", "value": "status_code"},
+          {"text": "detected_level", "value": "detected_level"}
+        ],
+        "filters": [],
+        "hide": 0,
+        "label": "Filters",
+        "name": "Filters",
+        "skipUrlSync": false,
+        "type": "adhoc"
+      }
+    ]
   },
   "time": {
     "from": "now-1h",
