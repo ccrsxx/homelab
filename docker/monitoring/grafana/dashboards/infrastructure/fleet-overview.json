@@ -35,10 +35,17 @@
   "liveNow": false,
   "panels": [
     {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0},
+      "id": 99,
+      "title": "Fleet Overview",
+      "type": "row"
+    },
+    {
       "id": 1,
       "title": "Hosts Online",
       "type": "stat",
-      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 0},
+      "gridPos": {"h": 4, "w": 3, "x": 0, "y": 1},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -77,7 +84,7 @@
       "id": 2,
       "title": "Running Containers",
       "type": "stat",
-      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 0},
+      "gridPos": {"h": 4, "w": 3, "x": 3, "y": 1},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -113,7 +120,7 @@
       "id": 3,
       "title": "Fleet vCPUs",
       "type": "stat",
-      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 0},
+      "gridPos": {"h": 4, "w": 3, "x": 6, "y": 1},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -148,7 +155,7 @@
       "id": 4,
       "title": "Fleet RAM Used",
       "type": "stat",
-      "gridPos": {"h": 4, "w": 4, "x": 12, "y": 0},
+      "gridPos": {"h": 4, "w": 3, "x": 9, "y": 1},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -183,7 +190,7 @@
       "id": 5,
       "title": "Fleet RAM Total",
       "type": "stat",
-      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 0},
+      "gridPos": {"h": 4, "w": 3, "x": 12, "y": 1},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -215,10 +222,80 @@
       }
     },
     {
+      "id": 7,
+      "title": "Fleet Disk Used",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 3, "x": 15, "y": 1},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "editorMode": "code",
+          "expr": "sum(max by (host, device) (node_filesystem_size_bytes{job=\"integrations/unix\", fstype!=\"rootfs\"} - node_filesystem_avail_bytes{job=\"integrations/unix\", fstype!=\"rootfs\"}))",
+          "instant": true,
+          "legendFormat": "Disk Used",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "green", "value": 0}]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "values": false}
+      }
+    },
+    {
+      "id": 8,
+      "title": "Fleet Disk Total",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 3, "x": 18, "y": 1},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "editorMode": "code",
+          "expr": "sum(max by (host, device) (node_filesystem_size_bytes{job=\"integrations/unix\", fstype!=\"rootfs\"}))",
+          "instant": true,
+          "legendFormat": "Disk Total",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "blue", "value": 0}]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "values": false}
+      }
+    },
+    {
       "id": 6,
       "title": "Fleet Net I/O",
       "type": "stat",
-      "gridPos": {"h": 4, "w": 4, "x": 20, "y": 0},
+      "gridPos": {"h": 4, "w": 3, "x": 21, "y": 1},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -251,7 +328,7 @@
     },
     {
       "collapsed": false,
-      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 4},
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 5},
       "id": 100,
       "title": "All Systems",
       "type": "row"
@@ -260,7 +337,7 @@
       "id": 10,
       "title": "All Systems — Click a System to Inspect Host & Docker Containers",
       "type": "table",
-      "gridPos": {"h": 9, "w": 24, "x": 0, "y": 5},
+      "gridPos": {"h": 11, "w": 24, "x": 0, "y": 6},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -370,6 +447,15 @@
           "instant": true,
           "legendFormat": "",
           "refId": "L"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "editorMode": "code",
+          "expr": "sum by (host) (max by (host, device) (node_filesystem_size_bytes{job=\"integrations/unix\", fstype!=\"rootfs\"}))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "",
+          "refId": "M"
         }
       ],
       "transformations": [
@@ -393,8 +479,9 @@
               "Value #J": 8,
               "Value #B": 9,
               "Value #C": 10,
-              "Value #K": 11,
-              "Value #L": 12
+              "Value #M": 11,
+              "Value #K": 12,
+              "Value #L": 13
             }
           }
         }
@@ -404,7 +491,8 @@
           "custom": {
             "align": "auto",
             "cellOptions": {"type": "auto"},
-            "filterable": true
+            "filterable": false,
+            "minWidth": 75
           },
           "thresholds": {
             "mode": "absolute",
@@ -416,7 +504,8 @@
             "matcher": {"id": "byName", "options": "host"},
             "properties": [
               {"id": "displayName", "value": "System"},
-              {"id": "custom.width", "value": 165},
+              {"id": "custom.filterable", "value": true},
+              {"id": "custom.minWidth", "value": 150},
               {
                 "id": "links",
                 "value": [
@@ -461,7 +550,7 @@
               {"id": "decimals", "value": 1},
               {"id": "min", "value": 0},
               {"id": "max", "value": 100},
-              {"id": "custom.width", "value": 150},
+              {"id": "custom.minWidth", "value": 150},
               {
                 "id": "custom.cellOptions",
                 "value": {
@@ -491,7 +580,7 @@
               {"id": "decimals", "value": 1},
               {"id": "min", "value": 0},
               {"id": "max", "value": 100},
-              {"id": "custom.width", "value": 150},
+              {"id": "custom.minWidth", "value": 150},
               {
                 "id": "custom.cellOptions",
                 "value": {
@@ -521,7 +610,7 @@
               {"id": "decimals", "value": 1},
               {"id": "min", "value": 0},
               {"id": "max", "value": 100},
-              {"id": "custom.width", "value": 150},
+              {"id": "custom.minWidth", "value": 150},
               {
                 "id": "custom.cellOptions",
                 "value": {
@@ -547,16 +636,14 @@
             "matcher": {"id": "byName", "options": "Value #G"},
             "properties": [
               {"id": "displayName", "value": "Load 1m"},
-              {"id": "decimals", "value": 2},
-              {"id": "custom.width", "value": 85}
+              {"id": "decimals", "value": 2}
             ]
           },
           {
             "matcher": {"id": "byName", "options": "Value #H"},
             "properties": [
               {"id": "displayName", "value": "Load 5m"},
-              {"id": "decimals", "value": 2},
-              {"id": "custom.width", "value": 85}
+              {"id": "decimals", "value": 2}
             ]
           },
           {
@@ -564,8 +651,7 @@
             "properties": [
               {"id": "displayName", "value": "Net I/O"},
               {"id": "unit", "value": "Bps"},
-              {"id": "decimals", "value": 1},
-              {"id": "custom.width", "value": 110}
+              {"id": "decimals", "value": 1}
             ]
           },
           {
@@ -574,8 +660,7 @@
               {"id": "displayName", "value": "Containers"},
               {"id": "unit", "value": "short"},
               {"id": "decimals", "value": 0},
-              {"id": "noValue", "value": "0"},
-              {"id": "custom.width", "value": 95}
+              {"id": "noValue", "value": "0"}
             ]
           },
           {
@@ -583,8 +668,7 @@
             "properties": [
               {"id": "displayName", "value": "CPUs"},
               {"id": "unit", "value": "short"},
-              {"id": "decimals", "value": 0},
-              {"id": "custom.width", "value": 65}
+              {"id": "decimals", "value": 0}
             ]
           },
           {
@@ -592,8 +676,15 @@
             "properties": [
               {"id": "displayName", "value": "RAM Total"},
               {"id": "unit", "value": "bytes"},
-              {"id": "decimals", "value": 1},
-              {"id": "custom.width", "value": 95}
+              {"id": "decimals", "value": 1}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Value #M"},
+            "properties": [
+              {"id": "displayName", "value": "Disk Total"},
+              {"id": "unit", "value": "bytes"},
+              {"id": "decimals", "value": 1}
             ]
           },
           {
@@ -603,7 +694,6 @@
               {"id": "unit", "value": "celsius"},
               {"id": "decimals", "value": 1},
               {"id": "noValue", "value": "—"},
-              {"id": "custom.width", "value": 95},
               {
                 "id": "thresholds",
                 "value": {
@@ -625,14 +715,13 @@
             "matcher": {"id": "byName", "options": "Value #L"},
             "properties": [
               {"id": "displayName", "value": "Uptime"},
-              {"id": "unit", "value": "dtdurations"},
-              {"id": "custom.width", "value": 115}
+              {"id": "unit", "value": "dtdurations"}
             ]
           }
         ]
       },
       "options": {
-        "cellHeight": "md",
+        "cellHeight": "sm",
         "enablePagination": false,
         "showHeader": true,
         "sortBy": [{"desc": false, "displayName": "System"}]
@@ -640,7 +729,7 @@
     },
     {
       "collapsed": false,
-      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 14},
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 17},
       "id": 101,
       "title": "Fleet Trends",
       "type": "row"
@@ -649,7 +738,7 @@
       "id": 20,
       "title": "CPU Usage % by Host",
       "type": "timeseries",
-      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 15},
+      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 18},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -692,7 +781,7 @@
       "id": 21,
       "title": "Memory Usage % by Host",
       "type": "timeseries",
-      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 15},
+      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 18},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -735,7 +824,7 @@
       "id": 22,
       "title": "Network Throughput by Host (RX + TX)",
       "type": "timeseries",
-      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 22},
+      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 25},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -777,7 +866,7 @@
       "id": 23,
       "title": "Root Disk Usage % by Host",
       "type": "timeseries",
-      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 22},
+      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 25},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -819,7 +908,7 @@
   ],
   "refresh": "10s",
   "schemaVersion": 39,
-  "tags": ["infrastructure", "fleet", "docker"],
+  "tags": [],
   "templating": {
     "list": []
   },

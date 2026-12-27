@@ -1391,28 +1391,7 @@
   "schemaVersion": 39,
   "tags": [],
   "templating": {
-    "list": [
-      {
-        "allowCustomValue": true,
-        "datasource": {
-          "type": "loki",
-          "uid": "loki"
-        },
-        "defaultKeys": [
-          {"text": "path", "value": "path"},
-          {"text": "ip_address", "value": "ip_address"},
-          {"text": "method", "value": "method"},
-          {"text": "status_code", "value": "status_code"},
-          {"text": "detected_level", "value": "detected_level"}
-        ],
-        "filters": [],
-        "hide": 0,
-        "label": "Filters",
-        "name": "Filters",
-        "skipUrlSync": false,
-        "type": "adhoc"
-      }
-    ]
+    "list": []
   },
   "time": {
     "from": "now-1h",

@@ -47,10 +47,17 @@
   "liveNow": false,
   "panels": [
     {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0},
+      "id": 99,
+      "title": "Host Overview",
+      "type": "row"
+    },
+    {
       "id": 1,
       "title": "Status",
       "type": "stat",
-      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 0},
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 1},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -95,7 +102,7 @@
       "id": 2,
       "title": "CPU Usage",
       "type": "stat",
-      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 0},
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 1},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -135,7 +142,7 @@
       "id": 3,
       "title": "Memory Usage",
       "type": "stat",
-      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 0},
+      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 1},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -175,7 +182,7 @@
       "id": 4,
       "title": "Root Disk (/)",
       "type": "stat",
-      "gridPos": {"h": 4, "w": 4, "x": 12, "y": 0},
+      "gridPos": {"h": 4, "w": 4, "x": 12, "y": 1},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -216,7 +223,7 @@
       "id": 5,
       "title": "Running Containers",
       "type": "stat",
-      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 0},
+      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 1},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -252,7 +259,7 @@
       "id": 6,
       "title": "Uptime",
       "type": "stat",
-      "gridPos": {"h": 4, "w": 4, "x": 20, "y": 0},
+      "gridPos": {"h": 4, "w": 4, "x": 20, "y": 1},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -284,7 +291,7 @@
     },
     {
       "collapsed": false,
-      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 4},
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 5},
       "id": 100,
       "title": "System Resources",
       "type": "row"
@@ -293,7 +300,7 @@
       "id": 10,
       "title": "CPU Usage by Mode",
       "type": "timeseries",
-      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 5},
+      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 6},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -337,7 +344,7 @@
       "id": 11,
       "title": "Load Average",
       "type": "timeseries",
-      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 5},
+      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 6},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -412,7 +419,7 @@
       "id": 12,
       "title": "Memory & Swap",
       "type": "timeseries",
-      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 12},
+      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 13},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -494,14 +501,14 @@
       "id": 13,
       "title": "Hardware Temperatures (hwmon)",
       "type": "timeseries",
-      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 12},
+      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 13},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "node_hwmon_temp_celsius{job=\"integrations/unix\", host=\"$host\"}",
-          "legendFormat": "{{chip}} / {{sensor}}",
+          "expr": "(node_hwmon_temp_celsius{job=\"integrations/unix\", host=\"$host\"} > 0) * on (host, chip) group_left (chip_name) node_hwmon_chip_names{job=\"integrations/unix\", host=\"$host\"}",
+          "legendFormat": "{{chip_name}} / {{sensor}}",
           "refId": "A"
         }
       ],
@@ -536,7 +543,7 @@
       "id": 14,
       "title": "Storage Mounts",
       "type": "table",
-      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 19},
+      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 20},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -600,7 +607,8 @@
           "custom": {
             "align": "auto",
             "cellOptions": {"type": "auto"},
-            "filterable": true
+            "filterable": false,
+            "minWidth": 75
           }
         },
         "overrides": [
@@ -608,7 +616,8 @@
             "matcher": {"id": "byName", "options": "mountpoint"},
             "properties": [
               {"id": "displayName", "value": "Mount"},
-              {"id": "custom.width", "value": 180}
+              {"id": "filterable", "value": false},
+              {"id": "custom.minWidth", "value": 140}
             ]
           },
           {
@@ -619,7 +628,7 @@
               {"id": "decimals", "value": 1},
               {"id": "min", "value": 0},
               {"id": "max", "value": 100},
-              {"id": "custom.width", "value": 160},
+              {"id": "custom.minWidth", "value": 150},
               {
                 "id": "custom.cellOptions",
                 "value": {
@@ -678,7 +687,7 @@
       "id": 15,
       "title": "Disk I/O Throughput",
       "type": "timeseries",
-      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 19},
+      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 20},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -727,7 +736,7 @@
       "id": 16,
       "title": "Host Network Traffic (Per Interface)",
       "type": "timeseries",
-      "gridPos": {"h": 7, "w": 24, "x": 0, "y": 26},
+      "gridPos": {"h": 7, "w": 24, "x": 0, "y": 27},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
@@ -774,7 +783,7 @@
     },
     {
       "collapsed": false,
-      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 33},
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 34},
       "id": 101,
       "title": "Docker Containers",
       "type": "row"
@@ -783,13 +792,13 @@
       "id": 20,
       "title": "Docker Containers — Click a Container to Open Live Logs in Drilldown",
       "type": "table",
-      "gridPos": {"h": 12, "w": 24, "x": 0, "y": 34},
+      "gridPos": {"h": 12, "w": 24, "x": 0, "y": 35},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "max by (name, container_label_com_docker_compose_project) (time() - container_start_time_seconds{job=\"integrations/cadvisor\", host=\"$host\", name!=\"\", container_label_com_docker_compose_project=~\"$stack\"})",
+          "expr": "max by (name, container_label_com_docker_compose_project) (time() - container_start_time_seconds{job=\"integrations/cadvisor\", host=\"$host\", name=~\"$container\"})",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -798,7 +807,7 @@
         {
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "100 * sum by (name) (rate(container_cpu_usage_seconds_total{job=\"integrations/cadvisor\", host=\"$host\", name!=\"\", container_label_com_docker_compose_project=~\"$stack\"}[1m]))",
+          "expr": "100 * sum by (name) (rate(container_cpu_usage_seconds_total{job=\"integrations/cadvisor\", host=\"$host\", name=~\"$container\"}[1m]))",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -807,7 +816,7 @@
         {
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "max by (name) (container_memory_working_set_bytes{job=\"integrations/cadvisor\", host=\"$host\", name!=\"\", container_label_com_docker_compose_project=~\"$stack\"})",
+          "expr": "max by (name) (container_memory_working_set_bytes{job=\"integrations/cadvisor\", host=\"$host\", name=~\"$container\"})",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -816,7 +825,7 @@
         {
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "sum by (name) (rate(container_network_receive_bytes_total{job=\"integrations/cadvisor\", host=\"$host\", name!=\"\", container_label_com_docker_compose_project=~\"$stack\"}[1m]))",
+          "expr": "sum by (name) (rate(container_network_receive_bytes_total{job=\"integrations/cadvisor\", host=\"$host\", name=~\"$container\"}[1m]))",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -825,7 +834,7 @@
         {
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "sum by (name) (rate(container_network_transmit_bytes_total{job=\"integrations/cadvisor\", host=\"$host\", name!=\"\", container_label_com_docker_compose_project=~\"$stack\"}[1m]))",
+          "expr": "sum by (name) (rate(container_network_transmit_bytes_total{job=\"integrations/cadvisor\", host=\"$host\", name=~\"$container\"}[1m]))",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -834,7 +843,7 @@
         {
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "sum by (name) (rate(container_fs_reads_bytes_total{job=\"integrations/cadvisor\", host=\"$host\", name!=\"\", container_label_com_docker_compose_project=~\"$stack\"}[1m])) or sum by (name) (rate(container_blkio_device_usage_total{job=\"integrations/cadvisor\", host=\"$host\", name!=\"\", container_label_com_docker_compose_project=~\"$stack\", operation=~\"Read|read\"}[1m]))",
+          "expr": "sum by (name) (rate(container_fs_reads_bytes_total{job=\"integrations/cadvisor\", host=\"$host\", name=~\"$container\"}[1m])) or sum by (name) (rate(container_blkio_device_usage_total{job=\"integrations/cadvisor\", host=\"$host\", name=~\"$container\", operation=~\"Read|read\"}[1m]))",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -843,7 +852,7 @@
         {
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "sum by (name) (rate(container_fs_writes_bytes_total{job=\"integrations/cadvisor\", host=\"$host\", name!=\"\", container_label_com_docker_compose_project=~\"$stack\"}[1m])) or sum by (name) (rate(container_blkio_device_usage_total{job=\"integrations/cadvisor\", host=\"$host\", name!=\"\", container_label_com_docker_compose_project=~\"$stack\", operation=~\"Write|write\"}[1m]))",
+          "expr": "sum by (name) (rate(container_fs_writes_bytes_total{job=\"integrations/cadvisor\", host=\"$host\", name=~\"$container\"}[1m])) or sum by (name) (rate(container_blkio_device_usage_total{job=\"integrations/cadvisor\", host=\"$host\", name=~\"$container\", operation=~\"Write|write\"}[1m]))",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -878,7 +887,8 @@
           "custom": {
             "align": "auto",
             "cellOptions": {"type": "auto"},
-            "filterable": true
+            "filterable": false,
+            "minWidth": 75
           }
         },
         "overrides": [
@@ -886,7 +896,9 @@
             "matcher": {"id": "byName", "options": "name"},
             "properties": [
               {"id": "displayName", "value": "Container"},
-              {"id": "custom.width", "value": 200},
+              {"id": "filterable", "value": false},
+              {"id": "custom.filterable", "value": true},
+              {"id": "custom.minWidth", "value": 200},
               {
                 "id": "links",
                 "value": [
@@ -906,8 +918,10 @@
             },
             "properties": [
               {"id": "displayName", "value": "Stack"},
+              {"id": "filterable", "value": false},
+              {"id": "custom.filterable", "value": true},
               {"id": "noValue", "value": "—"},
-              {"id": "custom.width", "value": 150}
+              {"id": "custom.minWidth", "value": 140}
             ]
           },
           {
@@ -917,7 +931,7 @@
               {"id": "unit", "value": "percent"},
               {"id": "decimals", "value": 1},
               {"id": "min", "value": 0},
-              {"id": "custom.width", "value": 150},
+              {"id": "custom.minWidth", "value": 150},
               {
                 "id": "custom.cellOptions",
                 "value": {
@@ -946,7 +960,7 @@
               {"id": "unit", "value": "bytes"},
               {"id": "decimals", "value": 1},
               {"id": "min", "value": 0},
-              {"id": "custom.width", "value": 160},
+              {"id": "custom.minWidth", "value": 160},
               {
                 "id": "custom.cellOptions",
                 "value": {
@@ -974,8 +988,7 @@
               {"id": "displayName", "value": "Net RX"},
               {"id": "unit", "value": "Bps"},
               {"id": "decimals", "value": 1},
-              {"id": "noValue", "value": "—"},
-              {"id": "custom.width", "value": 105}
+              {"id": "noValue", "value": "—"}
             ]
           },
           {
@@ -984,8 +997,7 @@
               {"id": "displayName", "value": "Net TX"},
               {"id": "unit", "value": "Bps"},
               {"id": "decimals", "value": 1},
-              {"id": "noValue", "value": "—"},
-              {"id": "custom.width", "value": 105}
+              {"id": "noValue", "value": "—"}
             ]
           },
           {
@@ -994,8 +1006,7 @@
               {"id": "displayName", "value": "Disk Read"},
               {"id": "unit", "value": "Bps"},
               {"id": "decimals", "value": 1},
-              {"id": "noValue", "value": "—"},
-              {"id": "custom.width", "value": 105}
+              {"id": "noValue", "value": "—"}
             ]
           },
           {
@@ -1004,16 +1015,14 @@
               {"id": "displayName", "value": "Disk Write"},
               {"id": "unit", "value": "Bps"},
               {"id": "decimals", "value": 1},
-              {"id": "noValue", "value": "—"},
-              {"id": "custom.width", "value": 105}
+              {"id": "noValue", "value": "—"}
             ]
           },
           {
             "matcher": {"id": "byName", "options": "Value #A"},
             "properties": [
               {"id": "displayName", "value": "Uptime"},
-              {"id": "unit", "value": "dtdurations"},
-              {"id": "custom.width", "value": 115}
+              {"id": "unit", "value": "dtdurations"}
             ]
           }
         ]
@@ -1029,13 +1038,13 @@
       "id": 21,
       "title": "Top 10 Containers by CPU",
       "type": "timeseries",
-      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 46},
+      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 47},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "topk(10, 100 * sum by (name) (rate(container_cpu_usage_seconds_total{job=\"integrations/cadvisor\", host=\"$host\", name!=\"\", container_label_com_docker_compose_project=~\"$stack\"}[$__rate_interval])))",
+          "expr": "topk(10, 100 * sum by (name) (rate(container_cpu_usage_seconds_total{job=\"integrations/cadvisor\", host=\"$host\", name=~\"$container\"}[$__rate_interval])))",
           "legendFormat": "{{name}}",
           "refId": "A"
         }
@@ -1071,13 +1080,13 @@
       "id": 22,
       "title": "Top 10 Containers by Memory",
       "type": "timeseries",
-      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 46},
+      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 47},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "topk(10, max by (name) (container_memory_working_set_bytes{job=\"integrations/cadvisor\", host=\"$host\", name!=\"\", container_label_com_docker_compose_project=~\"$stack\"}))",
+          "expr": "topk(10, max by (name) (container_memory_working_set_bytes{job=\"integrations/cadvisor\", host=\"$host\", name=~\"$container\"}))",
           "legendFormat": "{{name}}",
           "refId": "A"
         }
@@ -1112,7 +1121,7 @@
   ],
   "refresh": "10s",
   "schemaVersion": 39,
-  "tags": ["infrastructure", "host", "docker"],
+  "tags": [],
   "templating": {
     "list": [
       {
@@ -1137,19 +1146,19 @@
         "type": "query"
       },
       {
-        "allValue": ".*",
+        "allValue": ".+",
         "current": {"selected": true, "text": ["All"], "value": ["$__all"]},
         "datasource": {"type": "prometheus", "uid": "prometheus"},
-        "definition": "label_values(container_last_seen{job=\"integrations/cadvisor\", host=\"$host\", name!=\"\"}, container_label_com_docker_compose_project)",
+        "definition": "label_values(container_last_seen{job=\"integrations/cadvisor\", host=\"$host\", name!=\"\"}, name)",
         "hide": 0,
         "includeAll": true,
-        "label": "Stack",
+        "label": "Container",
         "multi": true,
-        "name": "stack",
+        "name": "container",
         "options": [],
         "query": {
           "qryType": 1,
-          "query": "label_values(container_last_seen{job=\"integrations/cadvisor\", host=\"$host\", name!=\"\"}, container_label_com_docker_compose_project)",
+          "query": "label_values(container_last_seen{job=\"integrations/cadvisor\", host=\"$host\", name!=\"\"}, name)",
           "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
         "refresh": 2,
