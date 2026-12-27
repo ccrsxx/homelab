@@ -89,7 +89,6 @@ loki.write "default" {
 // Containers opt in via Docker labels:
 //   alloy.metrics.scrape=true
 //   alloy.metrics.port=<port>
-//   alloy.metrics.job=<job-name> (optional; defaults to container name)
 discovery.docker "metrics_containers" {
 	host                = "unix:///var/run/docker.sock"
 	refresh_interval    = "10s"
@@ -116,20 +115,11 @@ discovery.relabel "docker_metrics" {
 	}
 
 	// Keep only the exposed port matching `alloy.metrics.port` (for multi-EXPOSE images like api: 2112 & 4000).
+	// discovery.docker already builds __address__ = <network_ip>:<port_private>, so no address rewrite is needed.
 	rule {
 		source_labels = ["__meta_docker_port_private"]
 		target_label  = "__meta_docker_container_label_alloy_metrics_port"
 		action        = "keepequal"
-	}
-
-	// Build __address__ from container IP + `alloy.metrics.port` (default separator is `;`).
-	// Explicit replacement = "$1:$2" is required because Alloy defaults replacement to "$1" only.
-	// Requiring (.+);(.+) safely falls back to Docker's default __address__ if port label is omitted.
-	rule {
-		source_labels = ["__meta_docker_network_ip", "__meta_docker_container_label_alloy_metrics_port"]
-		regex         = "(.+);(.+)"
-		replacement   = "$1:$2"
-		target_label  = "__address__"
 	}
 
 	// Strip leading "/" from container name ("/ping-exporter" -> "ping-exporter")
@@ -141,17 +131,10 @@ discovery.relabel "docker_metrics" {
 		target_label  = "instance"
 	}
 
-	// Default `job` to container name, then override with `alloy.metrics.job` if non-empty
-	// so differently named containers can still be grouped under one Prometheus job.
+	// Set `job` to container name (otherwise prometheus.scrape defaults `job` to component name).
 	rule {
 		source_labels = ["__meta_docker_container_name"]
 		regex         = "/(.*)"
-		target_label  = "job"
-	}
-
-	rule {
-		source_labels = ["__meta_docker_container_label_alloy_metrics_job"]
-		regex         = "(.+)"
 		target_label  = "job"
 	}
 }
