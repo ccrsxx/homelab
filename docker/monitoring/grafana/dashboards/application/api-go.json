@@ -18,7 +18,20 @@
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
   "id": null,
-  "links": [],
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": true,
+      "title": "Open Logs Drilldown",
+      "tooltip": "Explore full API logs in Grafana Logs Drilldown",
+      "type": "link",
+      "url": "/a/grafana-lokiexplore-app/explore/service/api/logs?var-ds=loki&var-filters=service_name%7C%3D%7Capi"
+    }
+  ],
   "liveNow": false,
   "panels": [
     {
@@ -244,6 +257,335 @@
     {
       "collapsed": false,
       "gridPos": {"h": 1, "w": 24, "x": 0, "y": 5},
+      "id": 150,
+      "title": "HTTP Traffic & Latency",
+      "type": "row"
+    },
+    {
+      "id": 17,
+      "title": "HTTP Requests",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 6},
+      "datasource": {"type": "loki", "uid": "loki"},
+      "targets": [
+        {
+          "datasource": {"type": "loki", "uid": "loki"},
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` [$__range]))",
+          "legendFormat": "Requests",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "blue", "value": 0}]
+          },
+          "unit": "short"
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "values": false}
+      }
+    },
+    {
+      "id": 18,
+      "title": "4xx Warnings",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 6},
+      "datasource": {"type": "loki", "uid": "loki"},
+      "targets": [
+        {
+          "datasource": {"type": "loki", "uid": "loki"},
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | detected_level=\"warn\" [$__range]))",
+          "legendFormat": "4xx",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": 0},
+              {"color": "orange", "value": 1}
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "values": false}
+      }
+    },
+    {
+      "id": 19,
+      "title": "5xx Errors",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 6},
+      "datasource": {"type": "loki", "uid": "loki"},
+      "targets": [
+        {
+          "datasource": {"type": "loki", "uid": "loki"},
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | detected_level=\"error\" [$__range]))",
+          "legendFormat": "5xx",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": 0},
+              {"color": "red", "value": 1}
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "values": false}
+      }
+    },
+    {
+      "id": 20,
+      "title": "p95 Latency",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 6},
+      "datasource": {"type": "loki", "uid": "loki"},
+      "targets": [
+        {
+          "datasource": {"type": "loki", "uid": "loki"},
+          "editorMode": "code",
+          "expr": "quantile_over_time(0.95, {service_name=\"api\"} |= `\"msg\":\"http request\"` | json duration_ms | unwrap duration_ms | __error__=\"\" [$__range]) by ()",
+          "legendFormat": "p95",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "noValue": "-",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": 0},
+              {"color": "orange", "value": 300},
+              {"color": "red", "value": 1000}
+            ]
+          },
+          "unit": "ms"
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "values": false}
+      }
+    },
+    {
+      "id": 21,
+      "title": "HTTP Requests by Status Class",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 10},
+      "datasource": {"type": "loki", "uid": "loki"},
+      "targets": [
+        {
+          "datasource": {"type": "loki", "uid": "loki"},
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | detected_level=\"info\" [$__auto]))",
+          "legendFormat": "2xx / 3xx",
+          "queryType": "range",
+          "refId": "A"
+        },
+        {
+          "datasource": {"type": "loki", "uid": "loki"},
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | detected_level=\"warn\" [$__auto]))",
+          "legendFormat": "4xx",
+          "queryType": "range",
+          "refId": "B"
+        },
+        {
+          "datasource": {"type": "loki", "uid": "loki"},
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=\"api\"} |= `\"msg\":\"http request\"` | detected_level=\"error\" [$__auto]))",
+          "legendFormat": "5xx",
+          "queryType": "range",
+          "refId": "C"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "showPoints": "never",
+            "stacking": {"group": "A", "mode": "normal"}
+          },
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {"id": "byName", "options": "2xx / 3xx"},
+            "properties": [
+              {
+                "id": "color",
+                "value": {"fixedColor": "#5794F2", "mode": "fixed"}
+              }
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "4xx"},
+            "properties": [
+              {
+                "id": "color",
+                "value": {"fixedColor": "#FF9830", "mode": "fixed"}
+              }
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "5xx"},
+            "properties": [
+              {
+                "id": "color",
+                "value": {"fixedColor": "#F2495C", "mode": "fixed"}
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "calcs": ["sum", "max"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      }
+    },
+    {
+      "id": 22,
+      "title": "HTTP Request Latency (Quantiles)",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 10},
+      "datasource": {"type": "loki", "uid": "loki"},
+      "targets": [
+        {
+          "datasource": {"type": "loki", "uid": "loki"},
+          "editorMode": "code",
+          "expr": "quantile_over_time(0.50, {service_name=\"api\"} |= `\"msg\":\"http request\"` | json duration_ms | unwrap duration_ms | __error__=\"\" [$__auto]) by ()",
+          "legendFormat": "p50",
+          "queryType": "range",
+          "refId": "A"
+        },
+        {
+          "datasource": {"type": "loki", "uid": "loki"},
+          "editorMode": "code",
+          "expr": "quantile_over_time(0.95, {service_name=\"api\"} |= `\"msg\":\"http request\"` | json duration_ms | unwrap duration_ms | __error__=\"\" [$__auto]) by ()",
+          "legendFormat": "p95",
+          "queryType": "range",
+          "refId": "B"
+        },
+        {
+          "datasource": {"type": "loki", "uid": "loki"},
+          "editorMode": "code",
+          "expr": "quantile_over_time(0.99, {service_name=\"api\"} |= `\"msg\":\"http request\"` | json duration_ms | unwrap duration_ms | __error__=\"\" [$__auto]) by ()",
+          "legendFormat": "p99",
+          "queryType": "range",
+          "refId": "C"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 6,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "unit": "ms",
+          "min": 0
+        }
+      },
+      "options": {
+        "legend": {
+          "calcs": ["mean", "lastNotNull", "max"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      }
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 18},
+      "id": 160,
+      "title": "Recent Errors & Warnings",
+      "type": "row"
+    },
+    {
+      "id": 23,
+      "title": "Recent Warnings & Errors",
+      "type": "logs",
+      "gridPos": {"h": 10, "w": 24, "x": 0, "y": 19},
+      "datasource": {"type": "loki", "uid": "loki"},
+      "targets": [
+        {
+          "datasource": {"type": "loki", "uid": "loki"},
+          "editorMode": "code",
+          "expr": "{service_name=\"api\"} | detected_level=~\"warn|error\"",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": true,
+        "showCommonLabels": false,
+        "showLabels": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      }
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 29},
       "id": 200,
       "title": "CPU & Network I/O",
       "type": "row"
@@ -252,7 +594,7 @@
       "id": 7,
       "title": "Process CPU Usage Rate",
       "type": "timeseries",
-      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 6},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 30},
       "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
       "targets": [
         {
@@ -294,7 +636,7 @@
       "id": 8,
       "title": "Process Network Throughput",
       "type": "timeseries",
-      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 6},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 30},
       "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
       "targets": [
         {
@@ -342,7 +684,7 @@
     },
     {
       "collapsed": false,
-      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 14},
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 38},
       "id": 300,
       "title": "Memory & Allocations",
       "type": "row"
@@ -351,7 +693,7 @@
       "id": 9,
       "title": "Process Memory Footprint",
       "type": "timeseries",
-      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 15},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 39},
       "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
       "targets": [
         {
@@ -401,7 +743,7 @@
       "id": 10,
       "title": "Go Runtime Memory Classes",
       "type": "timeseries",
-      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 15},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 39},
       "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
       "targets": [
         {
@@ -475,7 +817,7 @@
       "id": 11,
       "title": "Heap Allocation Throughput",
       "type": "timeseries",
-      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 23},
+      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 47},
       "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
       "targets": [
         {
@@ -517,7 +859,7 @@
       "id": 12,
       "title": "Live Heap Objects",
       "type": "timeseries",
-      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 23},
+      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 47},
       "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
       "targets": [
         {
@@ -557,7 +899,7 @@
     },
     {
       "collapsed": false,
-      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 30},
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 54},
       "id": 400,
       "title": "Concurrency & Descriptors",
       "type": "row"
@@ -566,7 +908,7 @@
       "id": 13,
       "title": "Goroutines & OS Threads",
       "type": "timeseries",
-      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 31},
+      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 55},
       "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
       "targets": [
         {
@@ -616,7 +958,7 @@
       "id": 14,
       "title": "File Descriptors (Open vs Limit)",
       "type": "timeseries",
-      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 31},
+      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 55},
       "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
       "targets": [
         {
@@ -664,7 +1006,7 @@
     },
     {
       "collapsed": false,
-      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 38},
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 62},
       "id": 500,
       "title": "Garbage Collection (GC)",
       "type": "row"
@@ -673,7 +1015,7 @@
       "id": 15,
       "title": "GC Pause Duration (Quantiles)",
       "type": "timeseries",
-      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 39},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 63},
       "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
       "targets": [
         {
@@ -715,7 +1057,7 @@
       "id": 16,
       "title": "GC Frequency & Iteration Rate",
       "type": "timeseries",
-      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 39},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 63},
       "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
       "targets": [
         {
