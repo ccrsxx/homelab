@@ -4,23 +4,17 @@ providers:
   - name: 'network'
     folder: 'Network'
     folderUid: 'network'
-    allowUiUpdates: true
-    disableDeletion: true
     options:
       path: /var/lib/grafana/dashboards/network
 
   - name: 'application'
     folder: 'Application'
     folderUid: 'application'
-    allowUiUpdates: true
-    disableDeletion: true
     options:
       path: /var/lib/grafana/dashboards/application
 
   - name: 'infrastructure'
     folder: 'Infrastructure'
     folderUid: 'infrastructure'
-    allowUiUpdates: true
-    disableDeletion: true
     options:
       path: /var/lib/grafana/dashboards/infrastructure
