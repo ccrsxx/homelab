@@ -46,10 +46,10 @@
       "title": "Uptime",
       "type": "stat",
       "gridPos": {"h": 4, "w": 4, "x": 0, "y": 1},
-      "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "time() - process_start_time_seconds{job=\"api\"}",
           "instant": true,
@@ -79,10 +79,10 @@
       "title": "Process CPU Usage",
       "type": "stat",
       "gridPos": {"h": 4, "w": 4, "x": 4, "y": 1},
-      "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "rate(process_cpu_seconds_total{job=\"api\"}[$__rate_interval])",
           "instant": true,
@@ -115,10 +115,10 @@
       "title": "Resident Memory (RSS)",
       "type": "stat",
       "gridPos": {"h": 4, "w": 4, "x": 8, "y": 1},
-      "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "process_resident_memory_bytes{job=\"api\"}",
           "instant": true,
@@ -151,10 +151,10 @@
       "title": "Goroutines",
       "type": "stat",
       "gridPos": {"h": 4, "w": 4, "x": 12, "y": 1},
-      "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "go_goroutines{job=\"api\"}",
           "instant": true,
@@ -187,10 +187,10 @@
       "title": "OS Threads",
       "type": "stat",
       "gridPos": {"h": 4, "w": 4, "x": 16, "y": 1},
-      "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "go_threads{job=\"api\"}",
           "instant": true,
@@ -223,10 +223,10 @@
       "title": "Open File Descriptors",
       "type": "stat",
       "gridPos": {"h": 4, "w": 4, "x": 20, "y": 1},
-      "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "process_open_fds{job=\"api\"}",
           "instant": true,
@@ -886,10 +886,10 @@
       "title": "Process CPU Usage Rate",
       "type": "timeseries",
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 49},
-      "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "rate(process_cpu_seconds_total{job=\"api\"}[$__rate_interval])",
           "legendFormat": "CPU Usage",
@@ -928,10 +928,10 @@
       "title": "Process Network Throughput",
       "type": "timeseries",
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 49},
-      "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "rate(process_network_receive_bytes_total{job=\"api\"}[$__rate_interval])",
           "legendFormat": "Received (RX)",
@@ -939,7 +939,7 @@
           "refId": "A"
         },
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "rate(process_network_transmit_bytes_total{job=\"api\"}[$__rate_interval])",
           "legendFormat": "Transmitted (TX)",
@@ -985,10 +985,10 @@
       "title": "Process Memory Footprint",
       "type": "timeseries",
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 58},
-      "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "process_resident_memory_bytes{job=\"api\"}",
           "legendFormat": "Resident (RSS)",
@@ -996,7 +996,7 @@
           "refId": "A"
         },
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "process_virtual_memory_bytes{job=\"api\"}",
           "legendFormat": "Virtual (VIRT)",
@@ -1035,10 +1035,10 @@
       "title": "Go Runtime Memory Classes",
       "type": "timeseries",
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 58},
-      "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "go_memstats_heap_alloc_bytes{job=\"api\"}",
           "legendFormat": "Heap Allocated",
@@ -1046,7 +1046,7 @@
           "refId": "A"
         },
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "go_memstats_heap_inuse_bytes{job=\"api\"}",
           "legendFormat": "Heap In-Use",
@@ -1054,7 +1054,7 @@
           "refId": "B"
         },
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "go_memstats_heap_idle_bytes{job=\"api\"}",
           "legendFormat": "Heap Idle",
@@ -1062,7 +1062,7 @@
           "refId": "C"
         },
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "go_memstats_stack_inuse_bytes{job=\"api\"}",
           "legendFormat": "Stack In-Use",
@@ -1070,7 +1070,7 @@
           "refId": "D"
         },
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "go_memstats_next_gc_bytes{job=\"api\"}",
           "legendFormat": "Next GC Goal",
@@ -1109,10 +1109,10 @@
       "title": "Heap Allocation Throughput",
       "type": "timeseries",
       "gridPos": {"h": 7, "w": 12, "x": 0, "y": 66},
-      "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "rate(go_memstats_alloc_bytes_total{job=\"api\"}[$__rate_interval])",
           "legendFormat": "Allocation Rate",
@@ -1151,10 +1151,10 @@
       "title": "Live Heap Objects",
       "type": "timeseries",
       "gridPos": {"h": 7, "w": 12, "x": 12, "y": 66},
-      "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "go_memstats_heap_objects{job=\"api\"}",
           "legendFormat": "Allocated Objects",
@@ -1200,10 +1200,10 @@
       "title": "Goroutines & OS Threads",
       "type": "timeseries",
       "gridPos": {"h": 7, "w": 12, "x": 0, "y": 74},
-      "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "go_goroutines{job=\"api\"}",
           "legendFormat": "Goroutines",
@@ -1211,7 +1211,7 @@
           "refId": "A"
         },
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "go_threads{job=\"api\"}",
           "legendFormat": "OS Threads",
@@ -1250,10 +1250,10 @@
       "title": "File Descriptors (Open vs Limit)",
       "type": "timeseries",
       "gridPos": {"h": 7, "w": 12, "x": 12, "y": 74},
-      "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "process_open_fds{job=\"api\"}",
           "legendFormat": "Open FDs",
@@ -1261,7 +1261,7 @@
           "refId": "A"
         },
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "process_max_fds{job=\"api\"}",
           "legendFormat": "Max Limit",
@@ -1307,10 +1307,10 @@
       "title": "GC Pause Duration (Quantiles)",
       "type": "timeseries",
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 82},
-      "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "go_gc_duration_seconds{job=\"api\"}",
           "legendFormat": "p{{quantile}}",
@@ -1349,10 +1349,10 @@
       "title": "GC Frequency & Iteration Rate",
       "type": "timeseries",
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 82},
-      "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
           "expr": "rate(go_gc_duration_seconds_count{job=\"api\"}[$__rate_interval])",
           "legendFormat": "GC Runs / sec",

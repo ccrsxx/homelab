@@ -1,0 +1,18 @@
+services:
+  ping-exporter:
+    image: czerwonk/ping_exporter:1.2.3
+    container_name: ping-exporter
+    restart: unless-stopped
+    environment:
+      - CONFIG_FILE=/etc/ping-exporter/ping-exporter.yaml
+    volumes:
+      - ./ping-exporter.yaml:/etc/ping-exporter/ping-exporter.yaml:ro
+    labels:
+      - 'alloy.metrics.scrape=true'
+      - 'alloy.metrics.port=9427'
+    networks:
+      - monitoring
+
+networks:
+  monitoring:
+    external: true

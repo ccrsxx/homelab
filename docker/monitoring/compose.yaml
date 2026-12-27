@@ -32,13 +32,13 @@ services:
       - '--storage.tsdb.path=/prometheus'
       - '--storage.tsdb.retention.time=30d'
       - '--storage.tsdb.retention.size=1GB'
+      - '--web.enable-remote-write-receiver'
     ports:
       - '9090:9090'
     volumes:
       - ./prometheus/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
       - prometheus-data:/prometheus
     networks:
-      - default
       - monitoring
 
   loki:
@@ -56,17 +56,6 @@ services:
       - 'alloy.logs.disable=true'
     networks:
       - monitoring
-
-  ping-exporter:
-    image: czerwonk/ping_exporter:1.2.3
-    container_name: ping-exporter
-    restart: unless-stopped
-    environment:
-      - CONFIG_FILE=/etc/ping-exporter/ping-exporter.yaml
-    volumes:
-      - ./ping-exporter/ping-exporter.yaml:/etc/ping-exporter/ping-exporter.yaml:ro
-    ports:
-      - '9427:9427'
 
 secrets:
   grafana_password:

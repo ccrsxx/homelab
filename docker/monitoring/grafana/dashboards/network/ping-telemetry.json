@@ -35,22 +35,22 @@
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 1},
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus-vps"
+        "uid": "prometheus"
       },
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "avg(ping_loss_ratio{job=\"ping-exporter\"}) by (name, target)",
+          "expr": "avg(ping_loss_ratio{job=\"ping-exporter\", host=\"vps-main\"}) by (name, target)",
           "format": "table",
           "instant": true,
           "legendFormat": "",
           "refId": "A"
         },
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "sum(ping_loss_ratio{job=\"ping-exporter\"}) by (name, target, ip, type)",
+          "expr": "sum(ping_loss_ratio{job=\"ping-exporter\", host=\"vps-main\"}) by (name, target, ip, type)",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -167,13 +167,13 @@
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 1},
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus-vps"
+        "uid": "prometheus"
       },
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "avg(ping_rtt_mean_seconds{job=\"ping-exporter\"}) by (name, target)",
+          "expr": "avg(ping_rtt_mean_seconds{job=\"ping-exporter\", host=\"vps-main\"}) by (name, target)",
           "legendFormat": "{{name}}",
           "range": true,
           "refId": "A"
@@ -219,13 +219,13 @@
       "gridPos": {"h": 7, "w": 12, "x": 0, "y": 9},
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus-vps"
+        "uid": "prometheus"
       },
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "avg(ping_loss_ratio{job=\"ping-exporter\",type=\"dns\"}) by (name, target)",
+          "expr": "avg(ping_loss_ratio{job=\"ping-exporter\", host=\"vps-main\", type=\"dns\"}) by (name, target)",
           "legendFormat": "{{name}}",
           "range": true,
           "refId": "A"
@@ -266,13 +266,13 @@
       "gridPos": {"h": 7, "w": 12, "x": 12, "y": 9},
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus-vps"
+        "uid": "prometheus"
       },
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "avg(ping_rtt_worst_seconds{job=\"ping-exporter\"}) by (name, target)",
+          "expr": "avg(ping_rtt_worst_seconds{job=\"ping-exporter\", host=\"vps-main\"}) by (name, target)",
           "legendFormat": "{{name}}",
           "range": true,
           "refId": "A"
@@ -319,22 +319,22 @@
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 17},
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus-homelab"
+        "uid": "prometheus"
       },
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-homelab"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "avg(ping_loss_ratio{job=\"ping-exporter\"}) by (name, target)",
+          "expr": "avg(ping_loss_ratio{job=\"ping-exporter\", host=\"homelab-proxmox\"}) by (name, target)",
           "format": "table",
           "instant": true,
           "legendFormat": "",
           "refId": "A"
         },
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-homelab"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "sum(ping_loss_ratio{job=\"ping-exporter\"}) by (name, target, ip, type)",
+          "expr": "sum(ping_loss_ratio{job=\"ping-exporter\", host=\"homelab-proxmox\"}) by (name, target, ip, type)",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -451,13 +451,13 @@
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 17},
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus-homelab"
+        "uid": "prometheus"
       },
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-homelab"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "avg(ping_rtt_mean_seconds{job=\"ping-exporter\"}) by (name, target)",
+          "expr": "avg(ping_rtt_mean_seconds{job=\"ping-exporter\", host=\"homelab-proxmox\"}) by (name, target)",
           "legendFormat": "{{name}}",
           "range": true,
           "refId": "A"
@@ -503,13 +503,13 @@
       "gridPos": {"h": 7, "w": 12, "x": 0, "y": 25},
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus-homelab"
+        "uid": "prometheus"
       },
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-homelab"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "avg(ping_loss_ratio{job=\"ping-exporter\",type=\"dns\"}) by (name, target)",
+          "expr": "avg(ping_loss_ratio{job=\"ping-exporter\", host=\"homelab-proxmox\", type=\"dns\"}) by (name, target)",
           "legendFormat": "{{name}}",
           "range": true,
           "refId": "A"
@@ -550,13 +550,13 @@
       "gridPos": {"h": 7, "w": 12, "x": 12, "y": 25},
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus-homelab"
+        "uid": "prometheus"
       },
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-homelab"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "avg(ping_rtt_worst_seconds{job=\"ping-exporter\"}) by (name, target)",
+          "expr": "avg(ping_rtt_worst_seconds{job=\"ping-exporter\", host=\"homelab-proxmox\"}) by (name, target)",
           "legendFormat": "{{name}}",
           "range": true,
           "refId": "A"
@@ -602,22 +602,22 @@
       "type": "timeseries",
       "gridPos": {"h": 9, "w": 12, "x": 0, "y": 33},
       "datasource": {
-        "type": "mixed",
-        "uid": "-- Mixed --"
+        "type": "prometheus",
+        "uid": "prometheus"
       },
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "avg(ping_rtt_mean_seconds{job=\"ping-exporter\"}) by (name, target)",
+          "expr": "avg(ping_rtt_mean_seconds{job=\"ping-exporter\", host=\"vps-main\"}) by (name, target)",
           "legendFormat": "[VPS] {{name}}",
           "range": true,
           "refId": "A"
         },
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-homelab"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "avg(ping_rtt_mean_seconds{job=\"ping-exporter\"}) by (name, target)",
+          "expr": "avg(ping_rtt_mean_seconds{job=\"ping-exporter\", host=\"homelab-proxmox\"}) by (name, target)",
           "legendFormat": "[Homelab] {{name}}",
           "range": true,
           "refId": "B"
@@ -662,22 +662,22 @@
       "type": "timeseries",
       "gridPos": {"h": 9, "w": 12, "x": 12, "y": 33},
       "datasource": {
-        "type": "mixed",
-        "uid": "-- Mixed --"
+        "type": "prometheus",
+        "uid": "prometheus"
       },
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "avg(ping_loss_ratio{job=\"ping-exporter\",type=\"dns\"}) by (name, target)",
+          "expr": "avg(ping_loss_ratio{job=\"ping-exporter\", host=\"vps-main\", type=\"dns\"}) by (name, target)",
           "legendFormat": "[VPS] {{name}}",
           "range": true,
           "refId": "A"
         },
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-homelab"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "avg(ping_loss_ratio{job=\"ping-exporter\",type=\"dns\"}) by (name, target)",
+          "expr": "avg(ping_loss_ratio{job=\"ping-exporter\", host=\"homelab-proxmox\", type=\"dns\"}) by (name, target)",
           "legendFormat": "[Homelab] {{name}}",
           "range": true,
           "refId": "B"
@@ -717,22 +717,22 @@
       "type": "timeseries",
       "gridPos": {"h": 8, "w": 24, "x": 0, "y": 42},
       "datasource": {
-        "type": "mixed",
-        "uid": "-- Mixed --"
+        "type": "prometheus",
+        "uid": "prometheus"
       },
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "avg(ping_rtt_worst_seconds{job=\"ping-exporter\"}) by (name, target)",
+          "expr": "avg(ping_rtt_worst_seconds{job=\"ping-exporter\", host=\"vps-main\"}) by (name, target)",
           "legendFormat": "[VPS] {{name}}",
           "range": true,
           "refId": "A"
         },
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-homelab"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "avg(ping_rtt_worst_seconds{job=\"ping-exporter\"}) by (name, target)",
+          "expr": "avg(ping_rtt_worst_seconds{job=\"ping-exporter\", host=\"homelab-proxmox\"}) by (name, target)",
           "legendFormat": "[Homelab] {{name}}",
           "range": true,
           "refId": "B"
@@ -778,22 +778,22 @@
       "type": "timeseries",
       "gridPos": {"h": 9, "w": 12, "x": 0, "y": 51},
       "datasource": {
-        "type": "mixed",
-        "uid": "-- Mixed --"
+        "type": "prometheus",
+        "uid": "prometheus"
       },
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "avg(ping_rtt_mean_seconds{job=\"ping-exporter\",type=\"dns\"}) by (name, target)",
+          "expr": "avg(ping_rtt_mean_seconds{job=\"ping-exporter\", host=\"vps-main\", type=\"dns\"}) by (name, target)",
           "legendFormat": "[VPS] {{name}}",
           "range": true,
           "refId": "A"
         },
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-homelab"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "avg(ping_rtt_mean_seconds{job=\"ping-exporter\",type=\"dns\"}) by (name, target)",
+          "expr": "avg(ping_rtt_mean_seconds{job=\"ping-exporter\", host=\"homelab-proxmox\", type=\"dns\"}) by (name, target)",
           "legendFormat": "[Homelab] {{name}}",
           "range": true,
           "refId": "B"
@@ -838,22 +838,22 @@
       "type": "timeseries",
       "gridPos": {"h": 9, "w": 12, "x": 12, "y": 51},
       "datasource": {
-        "type": "mixed",
-        "uid": "-- Mixed --"
+        "type": "prometheus",
+        "uid": "prometheus"
       },
       "targets": [
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-vps"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "avg(ping_rtt_mean_seconds{job=\"ping-exporter\",type=\"web\"}) by (name, target)",
+          "expr": "avg(ping_rtt_mean_seconds{job=\"ping-exporter\", host=\"vps-main\", type=\"web\"}) by (name, target)",
           "legendFormat": "[VPS] {{name}}",
           "range": true,
           "refId": "A"
         },
         {
-          "datasource": {"type": "prometheus", "uid": "prometheus-homelab"},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
           "editorMode": "code",
-          "expr": "avg(ping_rtt_mean_seconds{job=\"ping-exporter\",type=\"web\"}) by (name, target)",
+          "expr": "avg(ping_rtt_mean_seconds{job=\"ping-exporter\", host=\"homelab-proxmox\", type=\"web\"}) by (name, target)",
           "legendFormat": "[Homelab] {{name}}",
           "range": true,
           "refId": "B"

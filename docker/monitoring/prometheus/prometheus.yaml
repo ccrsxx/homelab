@@ -1,13 +1,12 @@
 global:
   scrape_interval: 10s
 
+storage:
+  tsdb:
+    out_of_order_time_window: 8h
+
 scrape_configs:
   - job_name: api
     static_configs:
       - targets:
           - api:2112
-
-  - job_name: ping-exporter
-    static_configs:
-      - targets:
-          - ping-exporter:9427
