@@ -14,8 +14,8 @@ prometheus.scrape "cadvisor" {
 	forward_to      = [prometheus.relabel.cadvisor.receiver]
 }
 
-// Drop root-cgroup container_* rows (name="") while preserving up{job="integrations/cadvisor"},
-// and strip any leading "/" on container name so it matches Loki's service_name 1:1.
+// Drop root-cgroup container_* rows (name="") while preserving up{job="integrations/cadvisor"}.
+// cAdvisor already strips leading "/" from Docker container names via strings.TrimPrefix.
 prometheus.relabel "cadvisor" {
 	forward_to = [prometheus.remote_write.default.receiver]
 
@@ -23,11 +23,5 @@ prometheus.relabel "cadvisor" {
 		source_labels = ["__name__", "name"]
 		regex         = "container_.*;"
 		action        = "drop"
-	}
-
-	rule {
-		source_labels = ["name"]
-		regex         = "/(.*)"
-		target_label  = "name"
 	}
 }
