@@ -1,0 +1,21 @@
+// Push processed log batches to Hub Loki.
+loki.write "default" {
+	endpoint {
+		url = sys.env("LOKI_URL")
+	}
+}
+
+// Push scraped metrics to Hub Prometheus via Alloy's GA on-disk WAL (--storage.path / alloy-data).
+// Uses Alloy defaults (truncate_frequency=2h, min_keepalive_time=5m, max_keepalive_time=8h),
+// paired 1:1 with Hub Prometheus's out_of_order_time_window=8h so ISP/WG outages backfill cleanly.
+// external_labels stamps host/environment on all metrics sent here across every pipeline.
+prometheus.remote_write "default" {
+	endpoint {
+		url = sys.env("PROMETHEUS_REMOTE_WRITE_URL")
+	}
+
+	external_labels = {
+		host        = sys.env("HOST_NAME"),
+		environment = sys.env("ENVIRONMENT"),
+	}
+}

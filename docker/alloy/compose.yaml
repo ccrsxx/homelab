@@ -11,14 +11,14 @@ services:
       - '--server.http.listen-addr=0.0.0.0:12345'
       - '--storage.path=/var/lib/alloy/data'
       - '--disable-reporting'
-      - '/etc/alloy/config.alloy'
+      - '/etc/alloy'
     environment:
       - LOKI_URL=${LOKI_URL}
       - HOST_NAME=${HOST_NAME}
       - ENVIRONMENT=${ENVIRONMENT}
       - PROMETHEUS_REMOTE_WRITE_URL=${PROMETHEUS_REMOTE_WRITE_URL}
     volumes:
-      - ./config.alloy:/etc/alloy/config.alloy:ro
+      - ./config:/etc/alloy:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /:/rootfs:ro,rslave
       - /sys:/sys:ro

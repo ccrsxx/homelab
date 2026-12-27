@@ -1,0 +1,76 @@
+// Discover all running Docker containers on this host for log tailing.
+// Keeps default match_first_network = true so multi-network containers emit one log target.
+discovery.docker "containers" {
+	host             = "unix:///var/run/docker.sock"
+	refresh_interval = "10s"
+}
+
+// Relabel Docker metadata into clean, low-cardinality Loki stream labels.
+// Pure rule set (targets = []) passed to loki.source.docker so internal
+// __meta_docker_container_id metadata stays intact for tailing.
+// Note: Docker label dots (.) become underscores (_) in __meta_docker_container_label_*.
+discovery.relabel "docker_logs" {
+	targets = []
+
+	// Opt-out via Docker label: `alloy.logs.disable=true` (used on loki, alloy).
+	rule {
+		source_labels = ["__meta_docker_container_label_alloy_logs_disable"]
+		regex         = "true"
+		action        = "drop"
+	}
+
+	// service_namespace (native Grafana/OTel stack grouping, e.g. service_namespace="api"):
+	// Defaults to Compose project (`com.docker.compose.project`),
+	// optionally overridden via Docker label: `alloy.service_namespace=<name>`.
+	rule {
+		source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+		regex         = "(.+)"
+		target_label  = "service_namespace"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_label_alloy_service_namespace"]
+		regex         = "(.+)"
+		target_label  = "service_namespace"
+	}
+
+	// service_name (used by Grafana Logs Drilldown, e.g. service_name="api"):
+	// Defaults to container name ("/api" -> "api"),
+	// optionally overridden via Docker label: `alloy.service_name=<name>`.
+	rule {
+		source_labels = ["__meta_docker_container_name"]
+		regex         = "/(.*)"
+		target_label  = "service_name"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_label_alloy_service_name"]
+		regex         = "(.+)"
+		target_label  = "service_name"
+	}
+}
+
+// Tail stdout/stderr from discovered containers and stamp host/environment topology labels.
+// Final indexed Loki stream labels: {host, environment, service_namespace, service_name}.
+loki.source.docker "containers" {
+	host          = "unix:///var/run/docker.sock"
+	targets       = discovery.docker.containers.targets
+	relabel_rules = discovery.relabel.docker_logs.rules
+
+	labels = {
+		host        = sys.env("HOST_NAME"),
+		environment = sys.env("ENVIRONMENT"),
+	}
+
+	forward_to = [loki.process.docker_logs.receiver]
+}
+
+// Drop ancient container logs before pushing (matches Loki's default 1w reject_old_samples_max_age).
+// Raw JSON lines stay untouched so Loki's discover_log_levels and detected_fields handle them without _extracted duplicates.
+loki.process "docker_logs" {
+	stage.drop {
+		older_than = "168h"
+	}
+
+	forward_to = [loki.write.default.receiver]
+}

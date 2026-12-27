@@ -1,0 +1,18 @@
+// Collect host OS, filesystem, network, and hwmon metrics via embedded node_exporter.
+// Relies on Alloy defaults for procfs ("/proc" via pid: host), sysfs ("/sys"), and Linux
+// filesystem excludes (overlay, tmpfs, devtmpfs, squashfs, /var/lib/docker/.+).
+prometheus.exporter.unix "host" {
+	rootfs_path = "/rootfs"
+
+	// Exclude loopback and virtual container/bridge interfaces (netdev has no built-in default).
+	netdev {
+		device_exclude = "^(lo|veth.*|docker.*|br-.*|vxlan.*)$"
+	}
+}
+
+// Scrape host metrics at 10s (keeps native job="integrations/unix" and static host instance).
+prometheus.scrape "unix" {
+	targets         = prometheus.exporter.unix.host.targets
+	scrape_interval = "10s"
+	forward_to      = [prometheus.remote_write.default.receiver]
+}

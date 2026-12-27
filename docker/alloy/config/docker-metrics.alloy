@@ -1,0 +1,65 @@
+// Discover opt-in Docker containers for metrics scraping (filtered server-side by Docker).
+// Separate from discovery.docker.containers because metrics need match_first_network = false
+// so multi-network containers (e.g. api_default + monitoring) expose their `monitoring` IP,
+// without feeding duplicate per-network targets into loki.source.docker.
+// Containers opt in via Docker labels:
+//   alloy.metrics.scrape=true
+//   alloy.metrics.port=<port>
+discovery.docker "metrics_containers" {
+	host                = "unix:///var/run/docker.sock"
+	refresh_interval    = "10s"
+	match_first_network = false
+
+	filter {
+		name   = "label"
+		values = ["alloy.metrics.scrape=true"]
+	}
+}
+
+// Relabel opted-in Docker targets into clean Prometheus scrape targets.
+// Emits transformed targets via `.output` because prometheus.scrape only needs
+// __address__/job/instance (unlike loki.source.docker, which needs raw relabel_rules).
+discovery.relabel "docker_metrics" {
+	targets = discovery.docker.metrics_containers.targets
+
+	// match_first_network = false emits one target per attached network; keep only
+	// `monitoring` to deduplicate multi-network containers (e.g. api on api_default + monitoring).
+	rule {
+		source_labels = ["__meta_docker_network_name"]
+		regex         = "monitoring"
+		action        = "keep"
+	}
+
+	// Keep only the exposed port matching `alloy.metrics.port` (for multi-EXPOSE images like api: 2112 & 4000).
+	// discovery.docker already builds __address__ = <network_ip>:<port_private>, so no address rewrite is needed.
+	rule {
+		source_labels = ["__meta_docker_port_private"]
+		target_label  = "__meta_docker_container_label_alloy_metrics_port"
+		action        = "keepequal"
+	}
+
+	// Strip leading "/" from container name ("/ping-exporter" -> "ping-exporter")
+	// for a stable `instance` label; otherwise Prometheus defaults `instance` to __address__,
+	// creating new TSDB series whenever Docker assigns a new bridge IP on container recreate.
+	rule {
+		source_labels = ["__meta_docker_container_name"]
+		regex         = "/(.*)"
+		target_label  = "instance"
+	}
+
+	// Set `job` to container name (otherwise prometheus.scrape defaults `job` to component name).
+	rule {
+		source_labels = ["__meta_docker_container_name"]
+		regex         = "/(.*)"
+		target_label  = "job"
+	}
+}
+
+// Scrape opted-in container /metrics endpoints (defaults: scheme=http, path=/metrics).
+// Explicit 10s scrape_interval overrides Alloy's 1m default to match Hub Prometheus & Grafana.
+// Preserves `job` and `instance` already set by discovery.relabel.docker_metrics.
+prometheus.scrape "docker_metrics" {
+	targets         = discovery.relabel.docker_metrics.output
+	scrape_interval = "10s"
+	forward_to      = [prometheus.remote_write.default.receiver]
+}
