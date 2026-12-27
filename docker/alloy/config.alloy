@@ -115,6 +115,13 @@ discovery.relabel "docker_metrics" {
 		action        = "keep"
 	}
 
+	// Keep only the exposed port matching `alloy.metrics.port` (for multi-EXPOSE images like api: 2112 & 4000).
+	rule {
+		source_labels = ["__meta_docker_port_private"]
+		target_label  = "__meta_docker_container_label_alloy_metrics_port"
+		action        = "keepequal"
+	}
+
 	// Build __address__ from container IP + `alloy.metrics.port` (default separator is `;`).
 	// Explicit replacement = "$1:$2" is required because Alloy defaults replacement to "$1" only.
 	// Requiring (.+);(.+) safely falls back to Docker's default __address__ if port label is omitted.
