@@ -6,7 +6,6 @@ providers:
     folderUid: 'network'
     allowUiUpdates: true
     disableDeletion: true
-    updateIntervalSeconds: 10
     options:
       path: /var/lib/grafana/dashboards/network
 
@@ -15,6 +14,13 @@ providers:
     folderUid: 'application'
     allowUiUpdates: true
     disableDeletion: true
-    updateIntervalSeconds: 10
     options:
       path: /var/lib/grafana/dashboards/application
+
+  - name: 'infrastructure'
+    folder: 'Infrastructure'
+    folderUid: 'infrastructure'
+    allowUiUpdates: true
+    disableDeletion: true
+    options:
+      path: /var/lib/grafana/dashboards/infrastructure

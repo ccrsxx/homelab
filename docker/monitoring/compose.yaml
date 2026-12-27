@@ -31,7 +31,7 @@ services:
       - '--config.file=/etc/prometheus/prometheus.yaml'
       - '--storage.tsdb.path=/prometheus'
       - '--storage.tsdb.retention.time=30d'
-      - '--storage.tsdb.retention.size=1GB'
+      - '--storage.tsdb.retention.size=6GB'
       - '--web.enable-remote-write-receiver'
     ports:
       - '9090:9090'

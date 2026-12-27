@@ -106,8 +106,8 @@ discovery.docker "metrics_containers" {
 discovery.relabel "docker_metrics" {
 	targets = discovery.docker.metrics_containers.targets
 
-	// match_first_network = false emits one target per attached network; Alloy only joins
-	// `monitoring`, so drop targets from other networks whose IPs are unreachable from Alloy.
+	// match_first_network = false emits one target per attached network; keep only
+	// `monitoring` to deduplicate multi-network containers (e.g. api on api_default + monitoring).
 	rule {
 		source_labels = ["__meta_docker_network_name"]
 		regex         = "monitoring"
@@ -160,5 +160,58 @@ prometheus.remote_write "default" {
 	external_labels = {
 		host        = sys.env("HOST_NAME"),
 		environment = sys.env("ENVIRONMENT"),
+	}
+}
+
+// 10. Collect host OS, filesystem, network, and hwmon metrics via embedded node_exporter.
+// Relies on Alloy defaults for procfs ("/proc" via pid: host), sysfs ("/sys"), and Linux
+// filesystem excludes (overlay, tmpfs, devtmpfs, squashfs, /var/lib/docker/.+).
+prometheus.exporter.unix "host" {
+	rootfs_path = "/rootfs"
+
+	// Exclude loopback and virtual container/bridge interfaces (netdev has no built-in default).
+	netdev {
+		device_exclude = "^(lo|veth.*|docker.*|br-.*|vxlan.*)$"
+	}
+}
+
+// 11. Scrape host metrics at 10s (keeps native job="integrations/unix" and static host instance).
+prometheus.scrape "unix" {
+	targets         = prometheus.exporter.unix.host.targets
+	scrape_interval = "10s"
+	forward_to      = [prometheus.remote_write.default.receiver]
+}
+
+// 12. Collect per-container CPU, memory, network, and disk I/O via embedded cAdvisor.
+// docker_host defaults to unix:///var/run/docker.sock.
+prometheus.exporter.cadvisor "docker" {
+	docker_only                  = true
+	store_container_labels       = false
+	allowlisted_container_labels = ["com.docker.compose.project"]
+	enabled_metrics              = ["cpu", "memory", "network", "diskIO"]
+}
+
+// 13. Scrape container metrics at 10s (keeps native job="integrations/cadvisor" and static host instance).
+prometheus.scrape "cadvisor" {
+	targets         = prometheus.exporter.cadvisor.docker.targets
+	scrape_interval = "10s"
+	forward_to      = [prometheus.relabel.cadvisor.receiver]
+}
+
+// 14. Drop root-cgroup container_* rows (name="") while preserving up{job="integrations/cadvisor"},
+// and strip any leading "/" on container name so it matches Loki's service_name 1:1.
+prometheus.relabel "cadvisor" {
+	forward_to = [prometheus.remote_write.default.receiver]
+
+	rule {
+		source_labels = ["__name__", "name"]
+		regex         = "container_.*;"
+		action        = "drop"
+	}
+
+	rule {
+		source_labels = ["name"]
+		regex         = "/(.*)"
+		target_label  = "name"
 	}
 }
