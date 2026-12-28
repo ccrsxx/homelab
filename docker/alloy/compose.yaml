@@ -21,8 +21,6 @@ services:
       - ./config:/etc/alloy:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /:/rootfs:ro,rslave
-      - /sys:/sys:ro
-      - /sys/fs/cgroup:/sys/fs/cgroup:ro
       - alloy-data:/var/lib/alloy/data
     labels:
       - 'alloy.logs.disable=true'
